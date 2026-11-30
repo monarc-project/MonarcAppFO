@@ -11,7 +11,7 @@
   "license": "GNU Affero General Public License version 3",
   "dependencies": {
     "ng_anr": "git+https://github.com/monarc-project/ng-anr.git#b1d99b51792a3f5132ff840c9036e81b41cceb04",
-    "ng_client": "git+https://github.com/monarc-project/ng-client.git#8513cb587463d36b4acb3d8a6f2897846d9e494c"
+    "ng_client": "git+https://github.com/monarc-project/ng-client.git#80e5f7a8b3333be994d9f54496a629bf10327fd5"
   },
   "devDependencies": {
     "grunt": "~1.5.3",
