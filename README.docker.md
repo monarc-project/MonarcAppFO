@@ -539,6 +539,81 @@ docker build --file Dockerfile.ghcr --build-arg CAPTCHA_ENABLED=true --tag monar
 
 `Dockerfile.ghcr.dockerignore` applies the same inclusion rules as the release build.
 
+## Running the published images on Ubuntu
+
+Deploy a linked FrontOffice/BackOffice pair with the separate
+[GHCR Ansible playbook](https://github.com/monarc-project/ansible-ubuntu/tree/master/ghcr).
+It installs Docker Engine and Compose, creates a private MariaDB container,
+initializes BO before FO and configures the host Apache HTTPS reverse proxy.
+PHP and application code come from the pinned images. The statistics service
+is deployed separately.
+
+Prepare two DNS names, SSH access with sudo, and the two existing TLS
+certificates on the Ubuntu server. The
+[complete server preparation guide](https://github.com/monarc-project/ansible-ubuntu/blob/master/ghcr/README.md)
+includes the Apache/Certbot commands and inventory examples. Use an
+`ansible-ubuntu` checkout containing `playbook/monarc-ghcr.yaml`.
+
+On the controller, with Python 3.12–3.14:
+
+```bash
+cd /path/to/ansible-ubuntu
+python3.14 -m venv .venv-ghcr
+. .venv-ghcr/bin/activate
+python -m pip install -r ghcr/requirements.txt
+umask 077
+mkdir -p secrets/ghcr
+cp ghcr/hosts.example.yml secrets/ghcr/hosts.yml
+cp ghcr/vars.example.yml secrets/ghcr/vars.yml
+cp ghcr/secrets.example.yml secrets/ghcr/vault.yml
+```
+
+Edit the copies: set the SSH host/user, FO/BO domains and certificate paths;
+select each published image by release tag or manifest digest. Stage builds can
+be selected by digest. Replace all five database/administrator passwords with
+distinct values generated separately by `openssl rand -hex 24`. Configure real
+SMTP settings for password recovery, or leave SMTP host, username and password
+empty while testing. Add a GHCR username and read-only package token to the
+Vault file only when the images are private.
+
+Use rebuilt images containing `apache2-foreground`; the playbook checks this
+before changing an existing deployment. Application code is root-owned, while
+`data` and `public/captcha` are writable by Apache. Container replacements retain
+the office data volumes and use the managed read-only local configuration.
+
+```bash
+ansible-vault encrypt secrets/ghcr/vault.yml
+cd ghcr
+export ANSIBLE_CONFIG="$PWD/ansible.cfg"
+ansible -i ../secrets/ghcr/hosts.yml monarc_ghcr -m ansible.builtin.ping
+ansible-playbook -i ../secrets/ghcr/hosts.yml ../playbook/monarc-ghcr.yaml \
+  -e @../secrets/ghcr/vars.yml -e @../secrets/ghcr/vault.yml \
+  --ask-vault-pass --ask-become-pass --check
+ansible-playbook -i ../secrets/ghcr/hosts.yml ../playbook/monarc-ghcr.yaml \
+  -e @../secrets/ghcr/vars.yml -e @../secrets/ghcr/vault.yml \
+  --ask-vault-pass --ask-become-pass
+```
+
+Check mode performs preflight validation; the real run pulls images, initializes
+schemas, applies migrations and starts the pair. Omit `--ask-become-pass` for
+passwordless sudo. After deployment, open the two HTTPS domains and log in as
+`admin@admin.localhost` using the corresponding initial password from Vault.
+
+On the server, using the default project and directory:
+
+```bash
+sudo docker compose --project-directory /opt/monarc-ansible \
+  -p monarc-ansible -f /opt/monarc-ansible/compose.yml ps
+sudo docker compose --project-directory /opt/monarc-ansible \
+  -p monarc-ansible -f /opt/monarc-ansible/compose.yml logs --tail=100 fo bo
+```
+
+For updates, change the pinned image references and rerun the playbook. It backs
+up the previous database, application data and configuration before migration.
+Keep an off-server copy of completed backups. Do not run `down --volumes` on an
+installation whose data you need to retain, or run Composer/npm/`update-all.sh`
+inside these containers.
+
 ## Environment Variables Reference
 
 The development Docker entrypoint copies `docker/smtp.local.php` into the

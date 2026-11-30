@@ -146,10 +146,9 @@ installation. For linked deployments, use the separate
 
 ## Released component assembly
 
-The default Composer graph uses Packagist: `monarc/core v2.14.2` and
-`monarc/frontoffice v2.14.3.1`, with stable root requirements and a committed
-lock. Both frontend modules (`ng-anr` and `ng-client`) use the immutable commits
-of `v2.14.3` recorded in `package.json`.
+Backend packages are installed from Packagist using the committed `composer.lock`,
+with supported version constraints defined in `composer.json`. Frontend modules
+are assembled from the immutable commits recorded in `package.json`.
 
 In a clean checkout with PHP >=8.4.28 <8.5, Node.js 16.x and gettext installed, run:
 

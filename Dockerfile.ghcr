@@ -59,6 +59,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* /tmp/php-runtime-packages
 
 COPY --from=runtime-config /usr/local/bin/php /usr/local/bin/php
+COPY --from=runtime-config --chmod=0755 /usr/local/bin/apache2-foreground /usr/local/bin/apache2-foreground
 COPY --from=runtime-config /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions/
 COPY --from=runtime-config /usr/local/etc/php/ /usr/local/etc/php/
 COPY --from=runtime-config /usr/lib/apache2/modules/libphp.so /usr/lib/apache2/modules/libphp.so
@@ -90,8 +91,10 @@ ENV CAPTCHA_ENABLED=${CAPTCHA_ENABLED}
 
 COPY --chmod=0755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 # Dockerfile.ghcr.dockerignore permits only packaged code and runtime assets.
-COPY --chown=www-data:www-data . /var/www/html/monarc
-RUN mkdir -p data/cache data/LazyServices/Proxy data/DoctrineORMModule/Proxy \
+# Apache can read packaged code; only runtime directories are writable.
+COPY --chown=root:root . /var/www/html/monarc
+RUN find . \( -type f -o -type d \) -perm /022 -exec chmod go-w {} + \
+    && mkdir -p data/cache data/LazyServices/Proxy data/DoctrineORMModule/Proxy \
         data/import/files public/captcha \
     && chown -R www-data:www-data data public/captcha \
     && php tests/released-sources.php \
@@ -102,4 +105,4 @@ RUN mkdir -p data/cache data/LazyServices/Proxy data/DoctrineORMModule/Proxy \
 STOPSIGNAL SIGWINCH
 EXPOSE 80
 ENTRYPOINT ["docker-entrypoint.sh"]
-CMD ["apachectl", "-D", "FOREGROUND"]
+CMD ["apache2-foreground"]

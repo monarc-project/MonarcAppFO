@@ -66,8 +66,10 @@ RUN echo '<VirtualHost *:80>\n\
 
 COPY --chmod=0755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 # Dockerfile.release.dockerignore permits only packaged code and runtime assets.
-COPY --chown=www-data:www-data . /var/www/html/monarc
-RUN mkdir -p data/cache data/LazyServices/Proxy data/DoctrineORMModule/Proxy \
+# Apache can read packaged code; only runtime directories are writable.
+COPY --chown=root:root . /var/www/html/monarc
+RUN find . \( -type f -o -type d \) -perm /022 -exec chmod go-w {} + \
+    && mkdir -p data/cache data/LazyServices/Proxy data/DoctrineORMModule/Proxy \
         data/import/files public/captcha \
     && chown -R www-data:www-data data public/captcha \
     && php tests/released-sources.php \
@@ -75,6 +77,7 @@ RUN mkdir -p data/cache data/LazyServices/Proxy data/DoctrineORMModule/Proxy \
     && php tests/release-image.php \
     && apache2ctl configtest
 
+STOPSIGNAL SIGWINCH
 EXPOSE 80
 ENTRYPOINT ["docker-entrypoint.sh"]
-CMD ["apachectl", "-D", "FOREGROUND"]
+CMD ["apache2-foreground"]

@@ -127,6 +127,11 @@ sudo sed -i "s/^\(session\.gc_maxlifetime\).*/\1 = $(eval echo 604800)/" $PHP_IN
 sudo sed -i "s/^\(session\.gc_probability\).*/\1 = $(eval echo 1)/" $PHP_INI
 sudo sed -i "s/^\(session\.gc_divisor\).*/\1 = $(eval echo 1000)/" $PHP_INI
 
+# Ubuntu Apache denies executable writable memory; keep that hardening enabled.
+sudo tee /etc/php/8.4/apache2/conf.d/99-monarc-pcre.ini > /dev/null <<'INI'
+pcre.jit=0
+INI
+
 echo -e "\n--- Configuring Xdebug for development ---\n"
 sudo bash -c "cat << EOF > $XDEBUG_CFG
 zend_extension=xdebug.so
