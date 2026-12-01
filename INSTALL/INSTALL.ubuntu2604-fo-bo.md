@@ -551,15 +551,16 @@ FO or BO. Configure it after the core sites pass their checks:
 | Source/runtime path | `/var/lib/monarc/manual-stats` |
 
 Install `postgresql`, `python3-venv` and `python3-poetry` if deploying from source.
-Use a pinned stats-service release, its npm lock on the build machine and a
-Poetry-managed Python 3.12 environment, rather than assuming the Ubuntu system
-Python matches the existing lock. Build/deploy a pinned production WSGI server
-such as Gunicorn with that environment; the Vagrant `flask run` service is a
-development example.
+Use a pinned stats-service release with Python 3.14 support and its npm lock on
+the build machine. Run `poetry env use /usr/bin/python3.14` and
+`poetry install --only main` to create its virtual environment using Ubuntu's
+Python. Use the locked Gunicorn server with that environment; the Vagrant
+`flask run` service is a development example.
 
 Create each PostgreSQL database under its own non-superuser owner, configure its
 `instance/production.py` with a unique secret and database credentials, initialize
-it with `FLASK_APP=app.py STATS_CONFIG=production.py ... flask db_init`, and create
+it with `FLASK_APP=app.py STATS_CONFIG=production.py ... flask db_init`, stamp that
+fresh schema with `flask db stamp head` in the same environment, and create
 an FO client token with `flask client_create`. An example systemd service for the
 manual instance, after its virtualenv and WSGI server are prepared, is:
 

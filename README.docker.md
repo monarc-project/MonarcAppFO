@@ -51,6 +51,13 @@ parent-directory/
    - Sets up the stats service
    - Creates the initial admin user
 
+   The stats image uses Ubuntu 26.04 with Python 3.14. Publish the matching
+   stats-service Python 3.14 update before starting this image: its first-run
+   setup clones that repository. An existing `stats_data` volume retains its
+   checkout; rebuilding the image does not update that source. Back up its
+   configuration and PostgreSQL data before upgrading the checkout and running
+   `poetry install --only main` in the replacement container.
+
 3. **Access the application**:
    - MONARC FrontOffice: http://localhost:5001
    - Stats Service: http://localhost:5005

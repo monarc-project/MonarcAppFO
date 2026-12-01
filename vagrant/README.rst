@@ -88,9 +88,10 @@ with ``ReadWritePaths`` entries for ``/home/vagrant/monarc/data`` and
 Apache. These exceptions allow runtime caches, uploads and CAPTCHA images in
 the synced checkout while its application source remains read-only to the service.
 
-The statistics service uses a Poetry-managed Python 3.12 environment rather than
-the guest's system Python. Poetry is installed from Ubuntu packages, and systemd
-runs ``/usr/bin/poetry`` with the current ``app.py`` entry point.
+The statistics service uses Ubuntu 26.04's Python 3.14 in a Poetry-managed virtual
+environment. Poetry is installed from Ubuntu packages, and systemd runs
+``/usr/bin/poetry`` with the current ``app.py`` entry point. The stats-service
+checkout must include its Python 3.14 dependency update.
 
 Validation on 2026-11-24: both Vagrantfiles pass ``vagrant validate``, both
 bootstraps pass Bash syntax checks, and regression tests cover rejection of older

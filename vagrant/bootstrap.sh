@@ -241,13 +241,10 @@ sudo -u postgres psql -c "CREATE USER $STATS_DB_USER WITH PASSWORD '$STATS_DB_PA
 sudo -u postgres psql -c "ALTER USER $STATS_DB_USER WITH SUPERUSER;"
 
 cd ~
-# Isolate the stats service from Ubuntu 26.04's newer system Python.
-poetry python install 3.12
-
 git clone https://github.com/monarc-project/stats-service $STATS_PATH
 cd $STATS_PATH
 npm ci
-poetry env use 3.12
+poetry env use /usr/bin/python3.14
 poetry install --only main --no-interaction
 
 bash -c "cat << EOF > $STATS_PATH/instance/production.py
@@ -286,6 +283,7 @@ export STATS_CONFIG=production.py
 
 FLASK_APP=app.py poetry run flask db_create
 FLASK_APP=app.py poetry run flask db_init
+FLASK_APP=app.py poetry run flask db stamp head
 FLASK_APP=app.py poetry run flask client_create --name ADMIN --role admin
 
 

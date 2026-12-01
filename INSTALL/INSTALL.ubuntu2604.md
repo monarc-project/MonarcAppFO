@@ -402,9 +402,10 @@ configuration, uploads and writable templates together and test a restore.
 Statistics is a separate, optional service. If needed, deploy a pinned
 stats-service release with PostgreSQL, its own database credentials and a unique
 secret. For a source deployment on Ubuntu 26.04, install `postgresql`,
-`python3-venv` and `python3-poetry`, use a Poetry-managed Python 3.12 environment
-for the existing dependency lock, and run a production WSGI server such as
-Gunicorn. Keep its listener local, for example `127.0.0.1:5005`.
+`python3-venv` and `python3-poetry`. Select a stats-service release with Python
+3.14 support, run `poetry env use /usr/bin/python3.14` and
+`poetry install --only main`, and use the locked Gunicorn server. Keep its
+listener local, for example `127.0.0.1:5005`.
 
 Create an FO client token in that service, then set `statsApi.baseUrl` and
 `statsApi.apiKey` in FrontOffice's `local.php`. Test the statistics integration
