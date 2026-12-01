@@ -55,6 +55,7 @@ services:
     environment:
       STATS_HOST: ${STATS_HOST}
       STATS_PORT: ${STATS_PORT}
+      STATS_INSTANCE_URL: ${STATS_INSTANCE_URL:-http://localhost:${MONARC_FO_STATS_PORT:-5005}}
       STATS_DB_HOST: postgres
       STATS_DB_NAME: ${STATS_DB_NAME}
       STATS_DB_USER: ${STATS_DB_USER}

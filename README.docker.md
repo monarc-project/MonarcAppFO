@@ -663,6 +663,7 @@ All environment variables are defined in the `.env` file:
 | `MONARC_NETWORK_NAME` | Shared Docker network name | `monarc-network` |
 | `STATS_HOST` | Stats service host | `0.0.0.0` |
 | `STATS_PORT` | Stats service port | `5005` |
+| `STATS_INSTANCE_URL` | Public stats URL; override for a hostname or reverse proxy | `http://localhost:${MONARC_FO_STATS_PORT}` |
 | `STATS_DB_NAME` | Stats database name | `statsservice` |
 | `STATS_DB_USER` | Stats database user | `sqlmonarcuser` |
 | `STATS_DB_PASSWORD` | Stats database password | `sqlmonarcuser` |
