@@ -640,6 +640,19 @@ SMTP_PORT=8825
 Recreate the application container after changing these settings. In development,
 the generated configuration overrides `smtpOptions` from `config/autoload/local.php`.
 
+```bash
+docker compose -f docker-compose.dev.yml up -d --no-deps --force-recreate monarcfoapp
+docker compose -f docker-compose.dev.yml exec monarcfoapp printenv SMTP_HOST SMTP_PORT
+docker compose -f docker-compose.dev.yml port mailcatcher 1080
+```
+
+Include any additional Compose files used to start the stack. Values in an
+override file or the invoking shell can override `.env`. A container restart
+retains its existing environment; recreation applies the updated configuration.
+When two local stacks are running, each can have its own MailCatcher and web
+port. Use the container hostname and SMTP port `1025` to share a catcher on the
+same Docker network; the web port is only for viewing captured messages.
+
 All environment variables are defined in the `.env` file:
 
 | Variable | Description | Default |
