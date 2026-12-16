@@ -133,8 +133,8 @@ tar -xzf /var/lib/monarc/releases/`basename $MONARCFO_RELEASE_URL` -C /var/lib/m
 ln -s /var/lib/monarc/releases/`basename $MONARCFO_RELEASE_URL | sed 's/.tar.gz//'` $PATH_TO_MONARC
 # Create data and caches directories
 mkdir -p $PATH_TO_MONARC_DATA/cache $PATH_TO_MONARC_DATA/DoctrineORMModule/Proxy $PATH_TO_MONARC_DATA/LazyServices/Proxy $PATH_TO_MONARC_DATA/import/files
-# Keep the fonts of the release, then replace the release data directory with a symlink to the data directory
-cp -a $PATH_TO_MONARC/data/fonts $PATH_TO_MONARC_DATA/
+# Copy the files of the release data directory (for example the CAPTCHA font), then replace this directory with a symlink to the data directory
+cp -a $PATH_TO_MONARC/data/. $PATH_TO_MONARC_DATA/
 rm -r $PATH_TO_MONARC/data
 ln -s $PATH_TO_MONARC_DATA $PATH_TO_MONARC/data
 ```

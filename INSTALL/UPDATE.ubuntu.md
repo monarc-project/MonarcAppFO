@@ -39,8 +39,8 @@ tar -xzf /var/lib/monarc/releases/`basename $MONARCFO_RELEASE_URL` -C /var/lib/m
 # Copy existing configuration to the new release (readable only by root and Apache):
 install -m 640 -o root -g www-data "$PATH_TO_MONARC/config/autoload/local.php" \
    "/var/lib/monarc/releases/`basename $MONARCFO_RELEASE_URL | sed 's/.tar.gz//'`/config/autoload/local.php"
-# Keep the fonts of the new release, then replace its data directory with a symlink to the data directory:
-cp -a /var/lib/monarc/releases/`basename $MONARCFO_RELEASE_URL | sed 's/.tar.gz//'`/data/fonts/. $PATH_TO_MONARC_DATA/fonts/
+# Copy the files of the new release data directory (for example the CAPTCHA font), then replace this directory with a symlink to the data directory:
+cp -a /var/lib/monarc/releases/`basename $MONARCFO_RELEASE_URL | sed 's/.tar.gz//'`/data/. $PATH_TO_MONARC_DATA/
 rm -r /var/lib/monarc/releases/`basename $MONARCFO_RELEASE_URL | sed 's/.tar.gz//'`/data
 ln -s $PATH_TO_MONARC_DATA /var/lib/monarc/releases/`basename $MONARCFO_RELEASE_URL | sed 's/.tar.gz//'`/data
 chown -R www-data:www-data $PATH_TO_MONARC_DATA
