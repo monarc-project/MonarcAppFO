@@ -73,21 +73,29 @@ With this configuration:
     </IfModule>
 
     SetEnv APP_ENV "production"
+    SetEnv APP_DIR /var/lib/monarc/fo
 </VirtualHost>
 ```
 
-## 1.4. Install PHP and dependencies (It's recommended to install php8 or php8.1 and all the modules of the version)
+## 1.4. Install PHP 8.4 and dependencies
+
+MONARC requires PHP 8.4 (`>=8.4.28 <8.5.0`). Ubuntu 22.04 provides only PHP 8.1, so install PHP 8.4 from `ppa:ondrej/php`:
 
 ```bash
-sudo apt-get install -y php8.1 php8.1-cli php8.1-common php8.1-mysql php8.1-zip php8.1-gd php8.1-mbstring php8.1-curl php8.1-xml php8.1-bcmath php8.1-intl php8.1-imagick
+sudo add-apt-repository -y ppa:ondrej/php
+sudo apt-get install -y libapache2-mod-php8.4 php8.4 php8.4-cli php8.4-common php8.4-mysql php8.4-zip php8.4-gd php8.4-mbstring php8.4-curl php8.4-xml php8.4-bcmath php8.4-intl php8.4-imagick
+sudo update-alternatives --set php /usr/bin/php8.4
+php -v
 ```
+
+Keep `php` on PHP 8.4. If the generic `php-imagick` or `php-apcu` package is installed, the PPA also installs the PHP 8.5 CLI, and `php` can switch to it. The PHP 8.5 CLI has no `pdo_mysql`, so the database migrations fail.
 
 ## 1.5 Apply PHP configuration settings in your php.ini
 
 Edit php.ini file
 
 ```bash
-sudo vi /etc/php/8.1/apache2/php.ini
+sudo vi /etc/php/8.4/apache2/php.ini
 ```
 Change these keys:
 
@@ -125,7 +133,9 @@ tar -xzf /var/lib/monarc/releases/`basename $MONARCFO_RELEASE_URL` -C /var/lib/m
 ln -s /var/lib/monarc/releases/`basename $MONARCFO_RELEASE_URL | sed 's/.tar.gz//'` $PATH_TO_MONARC
 # Create data and caches directories
 mkdir -p $PATH_TO_MONARC_DATA/cache $PATH_TO_MONARC_DATA/DoctrineORMModule/Proxy $PATH_TO_MONARC_DATA/LazyServices/Proxy $PATH_TO_MONARC_DATA/import/files
-# Create data directory symlink
+# Keep the fonts of the release, then replace the release data directory with a symlink to the data directory
+cp -a $PATH_TO_MONARC/data/fonts $PATH_TO_MONARC_DATA/
+rm -r $PATH_TO_MONARC/data
 ln -s $PATH_TO_MONARC_DATA $PATH_TO_MONARC/data
 ```
 
@@ -180,13 +190,18 @@ mysql -u monarc -ppassword monarc_common < db-bootstrap/monarc_data.sql
 Create the configuration file:
 
 ```bash
-sudo cp ./config/autoload/local.php.dist ./config/autoload/local.php
+sudo install -m 640 -o root -g www-data ./config/autoload/local.php.dist ./config/autoload/local.php
 ```
 
-And configure the database connection (use the secured password set on the DB user creation step):
+The file contains the database password, so only `root` and Apache (`www-data`) can read it.
+
+And configure the public URL of the application and the database connection (use the secured password set on the DB user creation step).
+`publicHost` is required, because the password reset links use it. Without `publicHost`, MONARC sends no password reset e-mail.
+`local.php.dist` already contains `'publicHost' => '',`. Set the value of this existing key, and do not add a second `publicHost` key, because PHP keeps the last one.
 
 ```php
     return [
+        'publicHost' => 'https://monarc.example.com',
         'doctrine' => [
             'connection' => [
                 'orm_default' => [
