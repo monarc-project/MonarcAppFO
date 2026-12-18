@@ -8,9 +8,15 @@ RUN apt-get update \
         $PHPIZE_DEPS libfreetype6-dev libicu-dev libjpeg62-turbo-dev \
         libmagickwand-dev libonig-dev libpng-dev libzip-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" bcmath gd gettext intl mbstring pdo_mysql zip \
-    && pecl install imagick-3.8.1 \
-    && docker-php-ext-enable imagick
+    && docker-php-ext-install -j"$(nproc)" bcmath gd gettext intl mbstring pdo_mysql zip
+
+# Retry transient PECL download failures without recompiling the bundled extensions.
+RUN curl --fail --show-error --location --retry 5 --retry-delay 3 \
+        --connect-timeout 20 --max-time 120 \
+        --output /tmp/imagick-3.8.1.tgz https://pecl.php.net/get/imagick-3.8.1.tgz \
+    && pecl install /tmp/imagick-3.8.1.tgz \
+    && docker-php-ext-enable imagick \
+    && rm /tmp/imagick-3.8.1.tgz
 
 FROM php-base AS runtime
 ENV LANGUAGE=en_US.UTF-8 \
